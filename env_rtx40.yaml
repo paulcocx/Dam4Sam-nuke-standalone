@@ -1,0 +1,30 @@
+name: DAM4SAM_RTX50
+channels:
+  - defaults
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip=25.0
+  - pip:
+      # Jádro pro RTX 5090 (Blackwell) - stabilní CUDA 12.8
+      - --extra-index-url https://download.pytorch.org/whl/cu121
+      - torch
+      - torchvision
+      - torchaudio
+      
+      # UI a zpracování obrazu
+      - numpy
+      - opencv-python
+      - Pillow
+      - PySide6
+      
+      # Konfigurace a utility (nutné pro běh SAM 2)
+      - pyyaml
+      - vot-toolkit
+      - hydra-core
+      - omegaconf
+      
+      # Modely a neuronové sítě
+      - timm
+      - huggingface-hub
+      - safetensors

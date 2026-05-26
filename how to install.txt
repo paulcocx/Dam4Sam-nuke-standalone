@@ -1,0 +1,43 @@
+DAM4SAM - Installation Guide (Nuke Pipeline)
+
+This tool requires a dedicated Conda environment to run successfully within the Nuke pipeline. The environment is installed locally inside the project folder to ensure Nuke can automatically locate and initialize it.
+
+--- 1. Choose the Correct Configuration File ---
+Depending on the target workstation's GPU architecture, you must use the appropriate YAML configuration file. This prevents CUDA compatibility issues.
+
+* For RTX 30-series & 40-series GPUs (Ada Lovelace/Ampere): Use env_rtx40.yaml (Installs PyTorch for CUDA 12.1)
+* For RTX 50-series GPUs (Blackwell): Use env_rtx50.yaml (Installs PyTorch for CUDA 12.8+)
+
+Note: This installation has been optimized to bypass complex C++ compilation on Windows. Detectron2 is intentionally excluded as it is not required for the SAM 2 core functionality in this pipeline.
+
+--- 2. Windows Installation ---
+1. Open Anaconda Prompt (or Miniconda Prompt) from the Start menu.
+2. Navigate to the project directory:
+   cd C:\path\to\your\.nuke\DAM4SAM
+
+3. Create the local Conda environment (replace <config_file.yaml> with the correct file from Step 1):
+   conda env create -f <config_file.yaml> -p .\env
+
+4. Activate the newly created environment:
+   conda activate .\env
+
+5. Install the Segment Anything (SAM) repository directly via pip:
+   pip install git+https://github.com/facebookresearch/segment-anything.git
+
+
+--- 3. Linux Installation ---
+1. Open your terminal.
+2. Navigate to the project directory:
+   cd ~/.nuke/DAM4SAM
+
+3. Create the local Conda environment (replace <config_file.yaml> with the correct file from Step 1):
+   conda env create -f <config_file.yaml> -p ./env_lin
+
+4. Activate the newly created environment:
+   conda activate ./env_lin
+
+5. Install the Segment Anything (SAM) repository directly via pip:
+   pip install git+https://github.com/facebookresearch/segment-anything.git
+
+
+Done! The environment is now fully configured. The Nuke launcher scripts will automatically detect the local "env" (Windows) or "env_lin" (Linux) folders and boot the application.

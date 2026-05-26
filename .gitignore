@@ -1,9 +1,32 @@
-.vscode/
-.DS_Store
+# PyTorch weights and model checkpoints (GitHub has 100MB file limit)
+*.pth
+*.pt
+checkpoints/sam2.1_hiera_*.pt
+sam_vit_h_4b8939.pth
+
+# Conda local environments and virtual environments
+env/
+env_lin/
+env_lin/
+venv/
+.venv/
+conda-env/
+
+# Python caching
 __pycache__/
-.venv
-*.egg*
-build/*
-_C.*
-outputs/*
-checkpoints/*.pt
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Logs and runtime files
+*error_log.txt
+*launch_log.txt
+*temp_input.json
+dam4sam_temp_input.json
+.idea/
+.vscode/
+
+# OS specific files
+.DS_Store
+Thumbs.db

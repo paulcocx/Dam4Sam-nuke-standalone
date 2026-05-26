@@ -1,195 +1,156 @@
-<div align="center">
+# DAM4SAM (Nuke Standalone Segmenter & Tracker)
 
-# A Distractor-Aware Memory (DAM) for <br> Visual Object Tracking with SAM2 [CVPR, 2025]
+DAM4SAM is a high-performance standalone PySide6-based segmenter and tracker designed specifically for Nuke VFX pipelines. It leverages **Segment Anything (SAM-1 ViT-H)** for extremely precise initial keyframe segmentation and **SAM-2.1 (Hiera)** for high-fidelity temporal tracking and bidirectional mask propagation.
 
-[Jovana Videnović](https://www.linkedin.com/in/jovana-videnovi%C4%87-5a5b08169/), [Alan Lukežič](https://www.vicos.si/people/alan_lukezic/), and [Matej Kristan](https://www.vicos.si/people/matej_kristan/)
+Developed to bridge the gap between AI-driven computer vision models and professional rotoscoping, DAM4SAM features interactive zoom and pan navigation, an integrated manual brush refinement engine, lag-free timeline playback, multi-object separate sequence outputs, and isolated socket-based dynamic port communication for multiple Nuke instances.
 
-Faculty of Computer and Information Science, University of Ljubljana
+---
 
-[[`Preprint`](https://arxiv.org/abs/2411.17576)]  [[`Project page`](https://jovanavidenovic.github.io/dam-4-sam/) ] [[`DiDi dataset`](#didi-a-distractor-distilled-dataset)]
+## Key Features
 
+### 🔍 Interactive Viewport (Nuke-Style Navigation)
+* **Smooth Zooming:** Scroll wheel zooms smoothly centered at your mouse cursor.
+* **Effortless Panning:** Middle mouse click and drag (or `Alt` + Left click and drag) pans around the zoomed view.
+* **Fit View:** Press the **`F`** key to instantaneously fit the image back into the viewport bounds.
+* **Coordinate Accuracy:** Inverted transformation matrices guarantee that manual brush strokes and point placements remain $100\%$ accurate regardless of current zoom and pan offsets.
 
+### 🖌️ Interactive Brush Tool & AI Blending (Butter-Smooth)
+* **Dual Interaction Mode:** Toggle instantly between **📍 Point Mode** (standard positive/negative clicks) and **🖌️ Brush Mode**.
+* **Flexible Stroke Actions:** Brush in **Paint FG** (green outline) to add to your mask, or **Erase BG** (red outline) to subtract.
+* **Adjustable Size:** Control your brush radius from `2px` to `100px` with a slider, with a dynamically scaled circle outline previewed under your cursor.
+* **Performance Blending:** Features hyper-optimized **16-bit integer blending directly in `uint8` with bit shifts (`>> 8`)**, speeding up display overlays by up to **50x** (< 1ms CPU time).
+* **FPS Throttler:** During active dragging, redraw updates are throttled to a maximum of **30 FPS**, eliminating lags while guaranteeing fully sharp, high-res mask generation upon mouse release.
 
-https://github.com/user-attachments/assets/ecfc1e20-0463-4841-876d-2202acc93f77
+### 🎞️ Playback Controls & Frame Caching
+* **Interactive Timeline:** Scrub through sequences or extracted video frames using a dynamic slider.
+* **Standard Controls:** Standard buttons for `⏮ Previous Frame`, `▶ Play / ⏸ Pause` looping playback (~10 FPS), and `⏭ Next Frame`.
+* **SAM Playback Bypassing:** Computational model predictions are completely bypassed during playback. The player pulls pre-processed frames directly from a RAM cache (up to `150` frames limit), enabling full-speed lag-free playback.
+* **Adaptive Stop:** The moment you click **Pause**, the active frame is automatically initialized in the SAM predictor so you can start segmenting right away.
 
+### 🔄 Bidirectional Temporal Tracking (Late-Appearing Objects)
+* Ideal for objects that enter the scene in the middle of a clip.
+* Navigate to **any frame** on the timeline, draw or click your mask, and click **🚀 Start Tracking & Save**.
+* The tracker will automatically perform a unified double-run:
+  1. Track **backwards** from the keyframe down to frame `0`.
+  2. Re-initialize and track **forwards** from the keyframe up to the final frame.
+  3. Merge and save the results chronologically.
 
+### 🎭 Combined vs Separate Multi-Object Tracking
+* When tracking multiple stored masks, you are prompted to choose:
+  * **Track Combined (Sloučit a spočítat dohromady):** Merges all masks and outputs a single tracked sequence (one folder).
+  * **Track Separately (Spočítat každou zvlášť):** Sequentially tracks each mask individually, saving them in separate folders (e.g. `tracked_mask1_alpha`, `tracked_mask2_alpha`).
+* **Nuke Batch Loader:** Clicking **📥 Load Result to Nuke** automatically detects all separate output directories and spawns **a separate Read node for each mask** in Nuke with a single click!
 
+### 🎨 Color-Coded Mask Stack
+* Each mask added to the stack generates a beautiful, rounded **color swatch icon** next to its name.
+* Foreground text colors of list items are dynamically matched to their respective mask colors overlaid on the viewport for absolute clarity.
 
+---
 
-</div>
+## Credits & License
 
-## Abstract
-Memory-based trackers such as SAM2 demonstrate remarkable performance, however still struggle with distractors. We propose a new plug-in distractor-aware memory (DAM) and management strategy that substantially improves tracking robustness. The new model is demonstrated on SAM2.1, leading to DAM4SAM, which sets a new state-of-the-art on six benchmarks, including the most challenging VOT/S benchmarks without additional training. We also propose a new distractor-distilled (DiDi) dataset to better study the distractor problem. See the [preprint](https://arxiv.org/abs/2411.17576) for more details.
+* **GUI Development & Pipeline Integration:** **Pavel Kohout**
+* **GUI License:** **Apache License 2.0** (governing Pavel Kohout's GUI and integration codebase additions).
+* **Core Segment Anything (SAM-1) Model:** Developed by Meta AI. Licensed under the [Apache License 2.0](https://github.com/facebookresearch/segment-anything/blob/main/LICENSE).
+* **Segment Anything 2 (SAM-2) Tracker:** Developed by Meta AI. Licensed under the [BSD 3-Clause License](https://github.com/facebookresearch/segment-anything-2/blob/main/LICENSE).
 
-## Installation
+---
 
-To set up the repository locally, follow these steps:
+## Checkpoint Downloads
 
-1. Clone the repository and navigate to the project directory:
-    ```bash
-    git clone https://github.com/jovanavidenovic/DAM4SAM.git
-    cd DAM4SAM
-    ```
-2. Create a new conda environment and activate it:
-   ```bash
-    conda create -n dam4sam_env python=3.10.15
-    conda activate dam4sam_env
-    ```
-3. Install torch and other dependencies:
-   ```bash
-   pip install torch==2.1.0 torchvision==0.16.0 --index-url https://download.pytorch.org/whl/cu121
-   pip install -r requirements.txt
+To run the application, you must download the respective pre-trained model weights.
+
+### 1. SAM-1 Keyframe Segmenter (Required)
+Download the `ViT-H` Huge model checkpoint and place it directly in the **project root directory**:
+* **[sam_vit_h_4b8939.pth](https://dl.fbaipublicfiles.com/segment_anything/sam_vit_h_4b8939.pth)** (2.5 GB)
+
+### 2. SAM-2.1 Temporal Trackers (Required)
+Download the SAM 2.1 Hiera weights and place them inside the **`checkpoints/`** folder:
+* **[sam2.1_hiera_large.pt](https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_large.pt)** (Recommended - 898 MB)
+* **[sam2.1_hiera_base_plus.pt](https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_base_plus.pt)** (353 MB)
+* **[sam2.1_hiera_small.pt](https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_small.pt)** (185 MB)
+* **[sam2.1_hiera_tiny.pt](https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_tiny.pt)** (76 MB)
+
+---
+
+## Installation & Setup
+
+### Windows Workstation (Miniconda / Anaconda Prompt)
+
+1. Open **Anaconda Prompt** from the Start Menu.
+2. Navigate to your local project directory:
+   ```cmd
+   cd C:\path\to\your\.nuke\DAM4SAM
+   ```
+3. Create the local Conda environment (optimized to bypass complex C++ compilation on Windows):
+   ```cmd
+   conda env create -f env_rtx40.yaml -p .\env
+   ```
+4. Activate the newly created environment:
+   ```cmd
+   conda activate .\env
+   ```
+5. Install the core Segment Anything package:
+   ```cmd
+   pip install git+https://github.com/facebookresearch/segment-anything.git
    ```
 
-If you experience problems as mentioned here, including `ImportError: cannot import name '_C' from 'sam2'`, run the following command in the repository root:
-    ```
-    python setup.py build_ext --inplace
-    ```
-Note that you can still use the repository even with the warning above, but some postprocessing SAM2 steps may be skipped. For more information, consult [SAM2 installation instructions]().
+### Linux Workstation
 
-## Getting started
+1. Open your terminal.
+2. Navigate to your project directory:
+   ```bash
+   cd ~/.nuke/DAM4SAM
+   ```
+3. Create the local Conda environment:
+   ```bash
+   conda env create -f env_rtx40.yaml -p ./env_lin
+   ```
+4. Activate the environment:
+   ```bash
+   conda activate ./env_lin
+   ```
+5. Install the core Segment Anything package:
+   ```bash
+   pip install git+https://github.com/facebookresearch/segment-anything.git
+   ```
 
-Model checkpoints can be downloaded by running:
-```bash
-cd checkpoints && \
-./download_ckpts.sh 
+---
+
+## Nuke Pipeline Integration
+
+To configure automatic launching, dynamic Nuke port server reception, and direct sequence loading back into Nuke, set up the following scripts in your `.nuke` folder:
+
+### 1. Launcher and Server Scripts
+Save `damsam_launcher.py` and `dc_launchers.py` inside your `~/.nuke/python_scripts/` directory.
+
+### 2. Configure `~/.nuke/menu.py`
+Add the following code block to your Nuke `menu.py` file to load scripts, initialize the background receiver server on startup, and build the top-level Nuke menu items:
+
+```python
+# ==============================================================================
+# AI TOOLS - DAM4SAM INTEGRATION
+# ==============================================================================
+import nuke
+import os
+import sys
+
+# 1. Add python scripts path to sys.path
+nuke_scripts_path = os.path.join(os.path.expanduser('~'), '.nuke', 'python_scripts')
+if nuke_scripts_path not in sys.path:
+    sys.path.append(nuke_scripts_path)
+
+# 2. Spawns background communication socket server (required for receiving tracked mask commands)
+try:
+    from dc_launchers import start_nuke_server
+    start_nuke_server()
+except Exception as e:
+    print(f"AITools ERROR: Failed to launch communication server: {e}")
+
+# 3. Create AITools menu bar inside Nuke GUI
+try:
+    ai_tools_menu = nuke.menu("Nuke").addMenu("AITools")
+    ai_tools_menu.addCommand("Launch DAM4SAM", "import damsam_launcher; damsam_launcher.launch()")
+except Exception as e:
+    print(f"AITools ERROR: Failed to create Nuke menu: {e}")
 ```
-
-Our model configs are available in `sam2/` folder. 
-
-## Running and evaluation
-
-This repository supports evaluation on the following datasets: DiDi, VOT2020, VOT2022, LaSot, LaSoText and GoT-10k. Support for running on VOTS2024 will be added soon. 
-
-### A quick demo
-
-A demo script `run_bbox_example.py` is provided to quickly run the tracker on a given directory containing a sequence of frames. The script first asks user to draw an init bounding box, which is used to automatically estimate a segmentation mask on an init frame. The script is run using the following command:
-```bash
-CUDA_VISIBLE_DEVICES=0 python run_bbox_example.py --dir <frames-dir> --ext <frame-ext> --output_dir <output-dir>
-```
-`<frames-dir>` is a path to the directory containing a sequence of frames, `<frame-ext>` is a frame extension e.g., jpg, png, etc. (this is an optional argument, default: jpg), `<output-dir>` is a path to the output directory, where predicted segmentation masks for all frames will be saved. The `--output_dir` is an optional argument, if not given, the script will just visualize the results.
-
-### DiDi dataset
-
-Run on a single sequence and visualize results:
-```bash
-CUDA_VISIBLE_DEVICES=0 python run_on_didi.py --dataset_path <path-to-didi> --sequence <sequence-name>
-```
-
-Run on the whole dataset and save results to disk:
-```bash
-CUDA_VISIBLE_DEVICES=0 python run_on_didi.py --dataset_path <path-to-didi> --output_dir <output-dir-path>
-```
-
-After obtaining the raw results on DiDi using previous command, you can compute performance measures. This is done using the VOT toolkit. We thus provide the empty vot workspace in the `didi-workspace` directory. The sequences from DiDi dataset should be placed into the `didi-workspace/sequences` directory. Alternatively, you can just create a symbolic link named `sequences` in the `didi-workspace`, pointed to the DiDi dataset on your disk. The raw results must be placed in the `results` subfolder, e.g. `didi-workspace/results/DAM4SAM`. If the results were obtained using `run_on_didi.py` you should move them to the workspace using the following command:
-
-```bash
-python move_didi_results.py --dataset_path <path-to-didi> --src <source-results-directory> --dst ./didi-workspace/results/DAM4SAM
-```
-
-The `<source-results-directory>` is the path to the directory used as `output_dir` argument in `run_on_didi.py` script. The `move_didi_results.py` script does not only move the results, but also convert them into bounding boxes since DiDi is a bounding box dataset. Finally, the performance measures are computed using the following commands:
-
-```bash
-vot analysis --workspace <path-to-didi-workspace> --format=json DAM4SAM
-vot report --workspace <path-to-didi-workspace> --format=html DAM4SAM
-```
-
-Performance measures are available in the generated report under `didi-workspace/reports`. Note: if running the analysis multiple times, remember to clear the `cache` directory. 
-
-### VOT2020 and VOT2022 Challenges
-
-Create VOT workspace (for more info see instructions [here](https://www.votchallenge.net/howto/)). For VOT2020 use:
-```bash
-vot initialize vot2020/shortterm --workspace <workspace-dir-path>
-```
-and for VOT2022 use:
-```bash
-vot initialize vot2022/shortterm --workspace <workspace-dir-path>
-```
-
-You can use integration files from `vot_integration/vot2022_st` folder to run only on the selected experiment. We provided two stack files: one for the baseline and one for the real-time experiments. After workspace creation and tracker integration you can evaluate the tracker on VOT using the following commands:
-
-```bash
-vot evaluate --workspace <path-to-vot-workspace> DAM4SAM
-vot analysis --workspace <path-to-vot-workspace> --format=json DAM4SAM
-vot report --workspace <path-to-vot-workspace> --format=html DAM4SAM
-```
-
-### Bounding box datasets
-Running our tracker is supported on LaSot, LaSoText and GoT-10k datasets. Tracker is initialized with masks, which are obtained using SAM2 image predictor, from ground truth initialization bounding boxes. You can download them for all datasets at [this link](https://data.vicos.si/alanl/sam2_init_masks.zip). Before running the tracker, set the corresponding paths to the datasets and the directory with ground truth masks in dam4sam_config.yaml (in the repo root directory).
-
-Run on the whole dataset and save results to disk (arguments for the argument <dataset-name> can be: `got | lasot | lasot_ext`):
-```bash
-CUDA_VISIBLE_DEVICES=0 python run_on_box_dataset.py --dataset_name=<dataset-name> --output_dir=<output-dir-path>
-```
-
-Run on a single sequence and visualize results:
-```bash
-CUDA_VISIBLE_DEVICES=0 python run_on_box_dataset.py --dataset_name=<dataset-name> --sequence=<sequence-name>
-```
-
-## Video object removal by Remove Anything
-
-<p align="center"> <img src="imgs/object-removal.png" width="95%"> </p>
-
-We provide a demo for object removal in a video -- as you can see the examples on our [project page](https://jovanavidenovic.github.io/dam-4-sam/). Object removal is performed by a simple pipeline: first, using our DAM4SAM for segmenting a selected object and second using the [proPainter tool](https://github.com/sczhou/ProPainter) for object inpainting. Object removal can be performed using the following command:
-```bash
-./inpaint_object.sh <frames_dir> <output_dir>
-```
-where `<frames_dir>` is a path to the directory with a sequence of video frames and `<output_dir>` is a path to the directory where output (intermediate masks and inpainted video) will be stored. Note that the script will remove any content from the `<output_dir>`. 
-The output video quality is controlled by output size using the `--resize_ratio 0.5` -- you can increase this ratio to 1 if you have enough GPU memory.
-The pipeline goes as follows: (i) the user is required to draw a bounding box around the object that should be removed, (ii) DAM4SAM performs a binary segmentation of the selected object through the whole video and stores segmentation masks on disk (in `<output_dir>`) and (iii) proPainter performs object removal using `inference_propainter.py` script. 
-To assure the correct setup, the following project directory structure should be provided:
-```bash
-├── root_dir
-│   ├── dam4sam
-│   ├── proPainter
-└── inpaint_object.sh
-```
-Where `dam4sam` is a directory with the DAM4SAM code (this repository) and `proPainter` is a directory where [proPainter](https://github.com/sczhou/ProPainter) is checkouted. The script `inpaint_object.sh` is provided in this repository. 
-
-
-https://github.com/user-attachments/assets/ddb4a87b-92cf-4f78-be3b-8218d75b8599
-
-
-## DiDi: A distractor-distilled dataset
-DiDi is a distractor-distilled tracking dataset created to address the limitation of low distractor presence in current visual object tracking benchmarks. To enhance the evaluation and analysis of tracking performance amidst distractors, we have semi-automatically distilled several existing benchmarks into the DiDi dataset. The dataset is available for download at [this link](https://go.vicos.si/didi).
-
-<p align="center"> <img src="imgs/didi-examples.jpg" width="80%"> </p>
-<div align="center">
-  <i>Example frames from the DiDi dataset showing challenging distractors. Targets are denoted by green bounding boxes.</i>
-</div>
-
-### Experimental results on DiDi
-See [the project page](https://jovanavidenovic.github.io/dam-4-sam/) for qualitative comparison.
-| Model         | Quality | Accuracy | Robustness |
-|---------------|---------|----------|------------|
-| TransT        | 0.465   | 0.669    | 0.678      |
-| KeepTrack     | 0.502   | 0.646    | 0.748      |
-| SeqTrack      | 0.529   | 0.714    | 0.718      |
-| AQATrack      | 0.535   | 0.693    | 0.753      |
-| AOT           | 0.541   | 0.622    | 0.852      |
-| Cutie         | 0.575   | 0.704    | 0.776      |
-| ODTrack       | 0.608   | 0.740 :1st_place_medal:	 | 0.809    |
-| SAM2.1Long    | 0.646   | 0.719    | 0.883      |
-| SAM2.1   | 0.649 :3rd_place_medal:	 | 0.720    | 0.887 :3rd_place_medal:	 |
-| SAMURAI       | 0.680 :2nd_place_medal:	  | 0.722 :3rd_place_medal:	   | 0.930 :2nd_place_medal:	    |
-| **DAM4SAM** (ours) | 0.694 :1st_place_medal:	 | 0.727 :2nd_place_medal:	 | 0.944 :1st_place_medal:	 |
-
-## Acknowledgments
-
-Our work is built on top of [SAM 2](https://github.com/facebookresearch/sam2?tab=readme-ov-file) by Meta FAIR.
-
-### Citation
-Please consider citing our paper if you found our work useful.
-
-```bibtex
-@InProceedings{dam4sam,
-  author = {Videnovic, Jovana and Lukezic, Alan and Kristan, Matej},
-  title = {A Distractor-Aware Memory for Visual Object Tracking with {SAM2}},
-  booktitle = {Comp. Vis. Patt. Recognition},
-  year = {2025}
-}
-```
-
-
