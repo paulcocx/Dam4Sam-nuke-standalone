@@ -3,10 +3,11 @@ DAM4SAM - Installation Guide (Nuke Pipeline)
 This tool requires a dedicated Conda environment to run successfully within the Nuke pipeline. The environment is installed locally inside the project folder to ensure Nuke can automatically locate and initialize it.
 
 --- 1. Choose the Correct Configuration File ---
-Depending on the target workstation's GPU architecture, you must use the appropriate YAML configuration file. This prevents CUDA compatibility issues.
+With modern PyTorch 2.12+ and CUDA 13.2+ / 12.8+, GPU installation is completely unified across RTX 30, RTX 40, and RTX 50 (Blackwell) series cards!
 
-* For RTX 30-series & 40-series GPUs (Ada Lovelace/Ampere): Use env_rtx40.yaml (Installs PyTorch for CUDA 12.1)
-* For RTX 50-series GPUs (Blackwell): Use env_rtx50.yaml (Installs PyTorch for CUDA 12.8+)
+* Recommended (Unified for RTX 30, 40, & 50): Use environment.yaml
+* Legacy RTX 30/40 (CUDA 12.1): Use env_rtx40.yaml
+* Legacy RTX 50 (CUDA 12.8): Use env_rtx50.yaml
 
 Note: This installation has been optimized to bypass complex C++ compilation on Windows. Detectron2 is intentionally excluded as it is not required for the SAM 2 core functionality in this pipeline.
 
@@ -15,8 +16,8 @@ Note: This installation has been optimized to bypass complex C++ compilation on 
 2. Navigate to the project directory:
    cd C:\path\to\your\.nuke\DAM4SAM
 
-3. Create the local Conda environment (replace <config_file.yaml> with the correct file from Step 1):
-   conda env create -f <config_file.yaml> -p .\env
+3. Create the local Conda environment (replace <config_file.yaml> with environment.yaml or correct legacy file from Step 1):
+   conda env create -f environment.yaml -p .\env
 
 4. Activate the newly created environment:
    conda activate .\env
@@ -30,8 +31,8 @@ Note: This installation has been optimized to bypass complex C++ compilation on 
 2. Navigate to the project directory:
    cd ~/.nuke/DAM4SAM
 
-3. Create the local Conda environment (replace <config_file.yaml> with the correct file from Step 1):
-   conda env create -f <config_file.yaml> -p ./env_lin
+3. Create the local Conda environment (replace <config_file.yaml> with environment.yaml or correct legacy file from Step 1):
+   conda env create -f environment.yaml -p ./env_lin
 
 4. Activate the newly created environment:
    conda activate ./env_lin

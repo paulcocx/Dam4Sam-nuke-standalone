@@ -75,6 +75,12 @@ Download the SAM 2.1 Hiera weights and place them inside the **`checkpoints/`** 
 
 ## Installation & Setup
 
+### ⚡ Unified GPU Compatibility (RTX 30, 40, & 50)
+Thanks to modern **PyTorch 2.12+ and CUDA 13.2+ / 12.8+** runtime support, GPU environment configuration is fully unified! 
+Whether your workstation is running an **RTX 30-series (Ampere)**, **RTX 40-series (Ada Lovelace)**, or the latest **RTX 50-series (Blackwell)** GPU, a single environment config is now used. PyTorch compiles and routes commands to the appropriate Compute Capability (8.6, 8.9, or 10.0) natively out of the box.
+
+Use the unified `environment.yaml` configuration to set up your environment.
+
 ### Windows Workstation (Miniconda / Anaconda Prompt)
 
 1. Open **Anaconda Prompt** from the Start Menu.
@@ -84,7 +90,7 @@ Download the SAM 2.1 Hiera weights and place them inside the **`checkpoints/`** 
    ```
 3. Create the local Conda environment (optimized to bypass complex C++ compilation on Windows):
    ```cmd
-   conda env create -f env_rtx40.yaml -p .\env
+   conda env create -f environment.yaml -p .\env
    ```
 4. Activate the newly created environment:
    ```cmd
@@ -104,7 +110,7 @@ Download the SAM 2.1 Hiera weights and place them inside the **`checkpoints/`** 
    ```
 3. Create the local Conda environment:
    ```bash
-   conda env create -f env_rtx40.yaml -p ./env_lin
+   conda env create -f environment.yaml -p ./env_lin
    ```
 4. Activate the environment:
    ```bash
@@ -114,6 +120,8 @@ Download the SAM 2.1 Hiera weights and place them inside the **`checkpoints/`** 
    ```bash
    pip install git+https://github.com/facebookresearch/segment-anything.git
    ```
+
+*(Note: Legacy/specific configs `env_rtx40.yaml` and `env_rtx50.yaml` remain available in the repository if you need to target explicit CUDA 12.1 or CUDA 12.8 builds respectively).*
 
 ---
 

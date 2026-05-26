@@ -1,0 +1,30 @@
+name: DAM4SAM_UNIFIED
+channels:
+  - defaults
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip=25.0
+  - pip:
+      # Unified PyTorch & CUDA installation supporting RTX 30 (Ampere), RTX 40 (Ada Lovelace), and RTX 50 (Blackwell)
+      - --extra-index-url https://download.pytorch.org/whl/cu128
+      - torch
+      - torchvision
+      - torchaudio
+      
+      # UI and Image Processing
+      - numpy
+      - opencv-python
+      - Pillow
+      - PySide6
+      
+      # SAM 2 Configs and Utilities
+      - pyyaml
+      - vot-toolkit
+      - hydra-core
+      - omegaconf
+      
+      # Models and neural networks
+      - timm
+      - huggingface-hub
+      - safetensors
