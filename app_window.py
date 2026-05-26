@@ -467,12 +467,12 @@ class AppWindow(QMainWindow):
         
         if num_masks > 1:
             msg_box = QMessageBox(self)
-            msg_box.setWindowTitle("Volba režimu sledování")
-            msg_box.setText(f"Máš uložené {num_masks} masky. Jak je chceš spočítat?")
+            msg_box.setWindowTitle("Tracking Mode Selection")
+            msg_box.setText(f"You have {num_masks} stored masks. How do you want to track them?")
             
-            btn_sep = msg_box.addButton("Spočítat každou zvlášť", QMessageBox.ActionRole)
-            btn_comb = msg_box.addButton("Sloučit a spočítat dohromady", QMessageBox.ActionRole)
-            btn_cancel = msg_box.addButton("Zrušit", QMessageBox.RejectRole)
+            btn_sep = msg_box.addButton("Track Separately", QMessageBox.ActionRole)
+            btn_comb = msg_box.addButton("Track Combined", QMessageBox.ActionRole)
+            btn_cancel = msg_box.addButton("Cancel", QMessageBox.RejectRole)
             
             msg_box.exec()
             
